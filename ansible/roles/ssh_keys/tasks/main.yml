@@ -1,0 +1,50 @@
+- name: Generar par de llaves SSH para root si no existe
+  openssh_keypair:
+    path: /root/.ssh/id_rsa
+    type: rsa
+    owner: root
+    group: root
+    mode: '0600'
+    comment: "root@{{ inventory_hostname }}"
+    state: present    
+
+- name: Obtener la clave pública SSH desde onenodo1
+  fetch:
+    src: /root/.ssh/id_rsa.pub
+    dest: ./id_rsa.pub
+    flat: yes
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Distribuir clave pública en cada nodo
+  authorized_key:
+    user: root
+    state: present
+    key: "{{ lookup('file', './id_rsa.pub') }}"
+
+- name: Registrar huellas de los nodos en known_hosts
+  known_hosts:
+    path: /root/.ssh/known_hosts
+    name: "{{ hostvars[item]['ansible_host'] }}"
+    key: "{{ lookup('pipe', 'ssh-keyscan -H ' + hostvars[item]['ansible_host']) }}"
+  loop: "{{ groups['servers'] }}"
+
+- name: Verificar acceso SSH desde onenodo1
+  shell: |
+    ssh -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=5 \
+        -o BatchMode=yes \
+        root@{{ item }} "echo OK"
+  delegate_to: onenodo1
+  register: ssh_check
+  ignore_errors: yes
+  changed_when: false
+  with_items:
+    - onenodo1
+    - onenodo2
+    - onenodo3
+
+- name: Mostrar resultados del chequeo SSH
+  debug:
+    var: ssh_check.results
+

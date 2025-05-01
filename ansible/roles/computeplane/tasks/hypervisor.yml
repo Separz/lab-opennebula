@@ -1,0 +1,24 @@
+- name: Instalar paquete opennebula-node
+  apt:
+    name: opennebula-node
+    state: present
+    update_cache: true
+
+- name: Asegurar grupo oneadmin en libvirtd.conf
+  lineinfile:
+    path: /etc/libvirt/libvirtd.conf
+    regexp: '^#?unix_sock_group ='
+    line: 'unix_sock_group = "oneadmin"'
+
+- name: Asegurar permisos RW para sockets en libvirtd.conf
+  lineinfile:
+    path: /etc/libvirt/libvirtd.conf
+    regexp: '^#?unix_sock_rw_perms ='
+    line: 'unix_sock_rw_perms = "0777"'
+
+- name: Reiniciar libvirtd para aplicar cambios
+  systemd:
+    name: libvirtd
+    state: restarted
+    enabled: true
+

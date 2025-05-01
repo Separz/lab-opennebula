@@ -1,0 +1,3 @@
+ceph_admin_user: "admin"
+password_length: 24
+temp_password_file: "/tmp/ceph_dashboard_pw_{{ ansible_date_time.epoch }}.txt"

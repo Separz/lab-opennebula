@@ -1,0 +1,25 @@
+- name: Actualizar paquetes
+  apt:
+    update_cache: yes
+
+- name: Instalar dependencias
+  apt:
+    name:
+      - python3
+      - lvm2
+      - docker
+      - docker.io
+      - chrony
+    state: present
+
+- name: Descargar cephadm
+  get_url:
+    url: https://github.com/ceph/ceph/raw/quincy/src/cephadm/cephadm
+    dest: /usr/local/bin/cephadm
+    mode: '0755'
+
+- name: Agregar repositorio de Ceph
+  command:
+    cmd: "/usr/local/bin/cephadm add-repo --release reef"
+    creates: /etc/apt/sources.list.d/ceph.list
+

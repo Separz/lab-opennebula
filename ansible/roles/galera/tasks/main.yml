@@ -1,0 +1,15 @@
+- name: Instalar, detener y configurar galera en cada nodo
+  include_tasks: prepare.yml
+
+- name: Iniciar galera_new_cluster
+  include_tasks: galera_new_cluster.yml
+  when: inventory_hostname == 'onenodo1'
+
+- name: Iniciar con systemd mariadb en los otros nodos
+  include_tasks: start.yml
+  when: inventory_hostname != 'onenodo1'
+
+- name: Establecer contraseña para root (post-clúster)
+  include_tasks: set_root_password.yml
+  when: inventory_hostname == 'onenodo1'
+

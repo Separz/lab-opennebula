@@ -1,0 +1,23 @@
+- name: Preparar sistema y repositorios
+  include_tasks: prepare.yml
+
+- name: Crear base de datos OpenNebula
+  include_tasks: create_database.yml
+
+- name: Instalar OpenNebula y componentes
+  include_tasks: install.yml
+
+- name: Instalar gemas Ruby
+  include_tasks: gems.yml
+
+- name: Sincronizar credenciales oneadmin en todos los nodos
+  include_tasks: sync_auth.yml
+
+- name: Configurar client en /etc/oned.conf
+  include_tasks: client_database.yml
+
+- name: Configurar entorno oneadmin y habilitar servicios
+  include_tasks: postinstall.yml
+
+- name: Configurar alta disponibilidad de OpenNebula
+  include_tasks: ha.yml

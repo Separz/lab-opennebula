@@ -1,0 +1,22 @@
+NAME            = "vxlan-25"
+VN_MAD          = "vxlan"
+BRIDGE          = "br-vxlan"
+VLAN_ID         = "45"
+PHYDEV          = "br0"          # underlay device
+
+# Unicast
+REMOTE          = "172.16.25.1,172.16.25.11,172.16.25.12,172.16.25.13" 
+VXLAN_PORT    = "4789"
+
+# —————— Estos parámetros son TU overlay ——————
+NETWORK_ADDRESS = "10.1.25.0"
+NETWORK_MASK    = "255.255.255.0"
+GATEWAY         = "10.1.25.1"
+DNS             = "8.8.8.8 1.1.1.1"
+
+AR = [
+    TYPE = "IP4",
+    IP   = "10.1.25.2",
+    SIZE = "253"
+]
+

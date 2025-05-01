@@ -1,0 +1,17 @@
+- name: Preparar nodos para Ceph
+  include_tasks: prepare.yml
+
+- name: Bootstrap Ceph en el nodo principal
+  include_tasks: bootstrap.yml
+  when: inventory_hostname == 'onenodo1'
+
+- name: Unir nodos al clúster
+  include_tasks: join.yml
+  when: inventory_hostname != 'onenodo1'
+
+- name: Configurar ingreso al dashboard de Ceph
+  include_tasks: dashboard.yml
+  when: inventory_hostname == 'onenodo1'
+
+- name: Agregar OSDs de todos los nodos
+  include_tasks: add_osds.yml

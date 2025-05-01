@@ -1,0 +1,15 @@
+NAME    = "gestionlocal"
+VN_MAD  = "bridge"
+BRIDGE  = "br0"
+
+NETWORK_ADDRESS = "172.16.25.0"
+NETWORK_MASK    = "255.255.255.0"
+GATEWAY         = "172.16.25.1"
+DNS             = "8.8.8.8 1.1.1.1"
+
+AR = [
+    TYPE = "IP4",
+    IP   = "172.16.25.100",
+    SIZE = "100"
+]
+

@@ -1,0 +1,8 @@
+- name: Agregar OSDs para {{ inventory_hostname }}
+  shell: |
+    ceph orch daemon add osd {{ inventory_hostname }}:/dev/vdb
+    ceph orch daemon add osd {{ inventory_hostname }}:/dev/vdc
+  delegate_to: onenodo1
+  args:
+    executable: /bin/bash
+

@@ -1,0 +1,19 @@
+- name: Sincronizar ceph.client.libvirt.keyring desde onenodo1 a otros nodos
+  become: true
+  synchronize:
+    src: /etc/ceph/ceph.client.libvirt.keyring
+    dest: /etc/ceph/ceph.client.libvirt.keyring
+    mode: push
+    rsync_opts:
+      - "--owner"
+      - "--group"
+      - "--perms"
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Copiar ceph.client.libvirt.keyring desde onenodo1 al resto
+  become: true
+  shell: >
+    rsync -avz /etc/ceph/ceph.client.libvirt.keyring root@{{ inventory_hostname }}:/etc/ceph/
+  delegate_to: onenodo1
+  when: inventory_hostname != 'onenodo1'

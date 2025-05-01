@@ -1,0 +1,15 @@
+- name: Crear pool Ceph y habilitar RBD
+  include_tasks: create_pool.yml
+
+- name: Configurar usuario client.libvirt y extraer claves
+  include_tasks: configure_ceph_user.yml
+
+- name: Distribuir claves Ceph a los nodos
+  include_tasks: distribute_ceph_keys.yml
+
+- name: Generar y configurar secreto libvirt para Ceph
+  include_tasks: libvirt_secret.yml
+
+- name: Crear datastores Ceph en OpenNebula
+  include_tasks: create_ceph_datastores.yml
+

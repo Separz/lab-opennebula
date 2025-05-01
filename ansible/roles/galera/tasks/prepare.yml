@@ -1,0 +1,22 @@
+- name: Instalar MariaDB, Galera y dependencias de Python
+  apt:
+    name:
+      - mariadb-server
+      - python3-pymysql
+    state: present
+    update_cache: true
+
+- name: Configurar Galera (60-galera.cnf)
+  template:
+    src: galera.cnf.j2
+    dest: /etc/mysql/mariadb.conf.d/60-galera.cnf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Detener MariaDB
+  service:
+    name: mariadb
+    state: stopped
+    enabled: false
+

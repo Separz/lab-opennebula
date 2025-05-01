@@ -1,0 +1,6 @@
+- name: Configurar almacenamiento distribuido en Ceph para OpenNebula
+  hosts: servers
+  become: true
+  roles:
+    - create_storage
+

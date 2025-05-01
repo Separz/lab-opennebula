@@ -1,0 +1,16 @@
+- name: Añadir nodos a /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ hostvars[item]['ansible_host'] }} {{ item }}"
+    create: yes
+    state: present
+  loop: "{{ groups['servers'] }}"
+
+- name: Añadir nodos a /etc/cloud/templates/hosts.debian.tmpl
+  lineinfile:
+    path: /etc/cloud/templates/hosts.debian.tmpl
+    line: "{{ hostvars[item]['ansible_host'] }} {{ item }}"
+    create: yes
+    state: present
+  loop: "{{ groups['servers'] }}"
+

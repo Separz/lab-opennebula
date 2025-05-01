@@ -1,0 +1,22 @@
+- name: Eliminar configuración SQLite si existe
+  lineinfile:
+    path: /etc/one/oned.conf
+    regexp: '^#?DB\s+=\s+\[\s+BACKEND\s+=\s+"sqlite"\s+\]'
+    state: absent
+  notify: restart opennebula
+
+- name: Insertar configuración de base de datos MySQL
+  blockinfile:
+    path: /etc/one/oned.conf
+    insertafter: '^# DATABASE CONFIGURATION'
+    marker: ""
+    block: |
+      DB = [
+        backend = "mysql",
+        server  = "{{ ansible_host }}",
+        port    = 0,
+        user    = "oneadmin",
+        passwd  = "{{ one_db_password }}",
+        db_name = "opennebula"
+      ]
+

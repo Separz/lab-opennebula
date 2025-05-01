@@ -1,0 +1,47 @@
+- name: Generar contraseña compleja aleatoria
+  shell: >
+    openssl rand -base64 {{ password_length }} | tr -d '/+=' | cut -c1-{{ password_length }}
+  register: generated_password
+  changed_when: false
+  no_log: true
+
+- name: Crear archivo temporal seguro
+  copy:
+    dest: "{{ temp_password_file }}"
+    content: "{{ generated_password.stdout }}"
+    mode: 0600
+  no_log: true
+
+- name: Configurar nueva contraseña en Ceph Dashboard
+  command: >
+    ceph dashboard ac-user-set-password {{ ceph_admin_user }}
+    -i "{{ temp_password_file }}"
+  register: password_change
+  changed_when: "'Password updated' in password_change.stdout"
+  no_log: true
+
+- name: Obtener URL del dashboard
+  command: ceph mgr services
+  register: mgr_services
+  changed_when: false
+
+- name: Mostrar credenciales de forma segura
+  debug:
+    msg: |
+      ⚠️ CREDENCIALES CEPH DASHBOARD ⚠️
+      URL: {{ (mgr_services.stdout|from_json).dashboard }}
+      Usuario: {{ ceph_admin_user }}
+      Contraseña: {{ generated_password.stdout }}
+
+      IMPORTANTE:
+      1. Guarde esta información inmediatamente
+      2. La contraseña no se volverá a mostrar
+      3. Cambie la contraseña después del primer acceso
+  run_once: true
+  no_log: false
+
+- name: Eliminar archivo temporal
+  file:
+    path: "{{ temp_password_file }}"
+    state: absent
+

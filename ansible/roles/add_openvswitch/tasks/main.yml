@@ -1,0 +1,17 @@
+- name: Deshabilitar network-config de Cloud-Init
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+    content: "network: {config: disabled}"
+    mode: '0644'
+
+- name: Instalar OVS
+  apt:
+    name: openvswitch-switch
+    state: present
+
+- name: Parchear br-ex para OVS
+  lineinfile:
+    path: /etc/netplan/50-cloud-init.yaml
+    insertafter: '^\s*-\s*ens4'
+    line: '            openvswitch: {}'
+  notify: netplan-apply

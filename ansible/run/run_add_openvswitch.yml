@@ -1,0 +1,6 @@
+- name: Ejecutar rol add_openvswitch
+  hosts: servers
+  become: true
+  roles:
+    - add_openvswitch
+

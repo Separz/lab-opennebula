@@ -1,0 +1,6 @@
+- name: Iniciar MariaDB en nodo secundario
+  service:
+    name: mariadb
+    state: started
+    enabled: true
+

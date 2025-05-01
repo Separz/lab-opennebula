@@ -1,0 +1,6 @@
+- name: Ejecutar rol ceph
+  hosts: servers
+  become: true
+  roles:
+    - ceph
+

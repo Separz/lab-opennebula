@@ -1,0 +1,17 @@
+- name: Bootstrap Ceph
+  command: "/usr/local/bin/cephadm bootstrap --mon-ip {{ ansible_host }}"
+  run_once: true
+
+- name: Instalar ceph-common
+  apt:
+    name: ceph-common
+    state: present
+
+- name: Obtener clave pública ceph.pub
+  fetch:
+    src: /etc/ceph/ceph.pub
+    dest: ./ceph.pub
+    flat: yes
+  delegate_to: onenodo1
+  run_once: true
+

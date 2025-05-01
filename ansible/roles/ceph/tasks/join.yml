@@ -1,0 +1,17 @@
+- name: Instalar ceph-common
+  apt:
+    name: ceph-common
+    state: present
+
+- name: Agregar clave pública a authorized_keys
+  lineinfile:
+    path: /root/.ssh/authorized_keys
+    line: "{{ lookup('file', './ceph.pub') }}"
+    state: present
+
+- name: Agregar nodo a Ceph Orchestrator
+  shell: |
+    ceph orch host add {{ inventory_hostname }} {{ ansible_host }} --labels _admin
+  args:
+    executable: /bin/bash
+  delegate_to: onenodo1

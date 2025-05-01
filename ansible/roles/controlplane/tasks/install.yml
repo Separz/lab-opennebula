@@ -1,0 +1,11 @@
+- name: Instalar OpenNebula y sus componentes
+  apt:
+    name:
+      - opennebula
+      - opennebula-sunstone
+      - opennebula-gate
+      - opennebula-flow
+      - opennebula-fireedge
+    state: present
+    update_cache: true
+

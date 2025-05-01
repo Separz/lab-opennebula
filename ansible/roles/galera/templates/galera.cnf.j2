@@ -1,0 +1,15 @@
+[mysqld]
+bind-address = 0.0.0.0
+default_storage_engine = InnoDB
+binlog_format = row
+innodb_autoinc_lock_mode = 2
+
+# Galera settings
+wsrep_on = ON
+wsrep_provider = /usr/lib/galera/libgalera_smm.so
+wsrep_cluster_name = "{{ galera_cluster_name }}"
+wsrep_cluster_address = "gcomm://{% for node in galera_nodes %}{{ hostvars[node]['ansible_host'] }}{% if not loop.last %},{% endif %}{% endfor %}"
+wsrep_node_address = "{{ ansible_host }}"
+wsrep_node_name = "{{ inventory_hostname }}"
+wsrep_sst_method = rsync
+

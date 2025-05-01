@@ -1,0 +1,50 @@
+- name: Crear datastore ceph_system (SYSTEM_DS)
+  become: true
+  become_user: oneadmin
+  shell: |
+    cat > /var/lib/one/system.ds <<EOF
+    NAME = "ceph_system"
+    TM_MAD = ceph
+    TYPE = SYSTEM_DS
+    DISK_TYPE = RBD
+    POOL_NAME = one
+    CEPH_HOST = "{{ groups['servers'] | map('extract', hostvars, ['ansible_host']) | join(' ') }}"
+    CEPH_USER = libvirt
+    CEPH_SECRET = "{{ ceph_secret_uuid.stdout }}"
+    BRIDGE_LIST = "{{ groups['servers'] | join(' ') }}"
+    EOF
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Crear datastore ceph_system en OpenNebula
+  become: true
+  become_user: oneadmin
+  command: onedatastore create /var/lib/one/system.ds
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Crear datastore cephds (IMAGE_DS)
+  become: true
+  become_user: oneadmin
+  shell: |
+    cat > /var/lib/one/image.ds <<EOF
+    NAME = "cephds"
+    DS_MAD = ceph
+    TM_MAD = ceph
+    DISK_TYPE = RBD
+    POOL_NAME = one
+    CEPH_HOST = "{{ groups['servers'] | map('extract', hostvars, ['ansible_host']) | join(' ') }}"
+    CEPH_USER = libvirt
+    CEPH_SECRET = "{{ ceph_secret_uuid.stdout }}"
+    BRIDGE_LIST = "{{ groups['servers'] | join(' ') }}"
+    EOF
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Crear datastore cephds en OpenNebula
+  become: true
+  become_user: oneadmin
+  command: onedatastore create /var/lib/one/image.ds
+  delegate_to: onenodo1
+  run_once: true
+

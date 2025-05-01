@@ -1,0 +1,21 @@
+- name: Copiar archivos de hook a /var/lib/one
+  become: true
+  copy:
+    src: "{{ item }}"
+    dest: "/var/lib/one/{{ item }}"
+    owner: oneadmin
+    group: oneadmin
+    mode: '0644'
+  with_items:
+    - host_error.hook
+
+- name: Registrar hook de recuperación por migración
+  become: true
+  become_user: oneadmin
+  command: onehook create /var/lib/one/host_error.hook
+  args:
+    creates: /var/lib/one/.hook_registered_migrate
+  register: migrate_hook
+  changed_when: migrate_hook.rc == 0
+  when: inventory_hostname == groups['servers'][0]
+

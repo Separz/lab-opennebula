@@ -1,0 +1,9 @@
+- name: Preparar nodo como hipervisor KVM
+  include_tasks: hypervisor.yml
+
+- name: Establecer confianza SSH entre los nodos oneadmin
+  include_tasks: sync_ssh_oneadmin.yml
+
+- name: Registrar hosts KVM en OpenNebula
+  include_tasks: register_kvm_hosts.yml
+

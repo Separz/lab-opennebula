@@ -1,0 +1,15 @@
+- name: Ejecutar ssh-keyscan desde onenodo1 para todos los nodos
+  become: true
+  become_user: oneadmin
+  shell: >
+    ssh-keyscan {{ groups['servers'] | join(' ') }} >> /var/lib/one/.ssh/known_hosts
+  delegate_to: "{{ groups['servers'][0] }}"
+  run_once: true
+
+- name: Sincronizar ~/.ssh desde onenodo1 a los demás nodos (via rsync)
+  become: true
+  shell: >
+    rsync -av /var/lib/one/.ssh {{ inventory_hostname }}:/var/lib/one/
+  delegate_to: onenodo1
+  when: inventory_hostname != 'onenodo1'
+  tags: ssh

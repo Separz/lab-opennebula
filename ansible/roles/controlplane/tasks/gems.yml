@@ -1,0 +1,5 @@
+- name: Instalar gemas necesarias de Ruby
+  command: /usr/share/one/install_gems
+  args:
+    creates: /usr/share/one/.one/installed_gems.log  
+

@@ -1,0 +1,22 @@
+- name: Obtener token de autenticación de oneadmin
+  slurp:
+    src: /var/lib/one/.one/one_auth
+  register: one_auth_raw
+  delegate_to: onenodo1
+  run_once: true
+
+- name: Asegurar carpeta /var/lib/one/.one existe
+  file:
+    path: /var/lib/one/.one
+    state: directory
+    owner: oneadmin
+    group: oneadmin
+    mode: '0700'
+
+- name: Crear archivo one_auth en /var/lib/one/.one
+  copy:
+    dest: /var/lib/one/.one/one_auth
+    content: "{{ one_auth_raw['content'] | b64decode }}"
+    owner: oneadmin
+    group: oneadmin
+    mode: '0600'

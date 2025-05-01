@@ -1,0 +1,21 @@
+- name: Copiar archivos de hook a /var/lib/one
+  become: true
+  copy:
+    src: "{{ item }}"
+    dest: "/var/lib/one/{{ item }}"
+    owner: oneadmin
+    group: oneadmin
+    mode: '0644'
+  with_items:
+    - bridge.net
+    - vxlan45.net
+
+- name: Crear virtual network bridge
+  become: true
+  become_user: oneadmin
+  command: onevnet  create /var/lib/one/bridge.net
+
+- name: Crear virtual network vxlan
+  become: true
+  become_user: oneadmin
+  command: onevnet  create /var/lib/one/vxlan45.net

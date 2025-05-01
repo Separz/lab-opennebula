@@ -1,0 +1,15 @@
+- name: Crear pool 'one' en Ceph
+  become: true
+  command: ceph osd pool create one 128
+  when: inventory_hostname == 'onenodo1'
+
+- name: Habilitar RBD en el pool 'one'
+  become: true
+  command: ceph osd pool application enable one rbd
+  when: inventory_hostname == 'onenodo1'
+
+- name: Inicializar el pool RBD
+  become: true
+  command: rbd pool init -p one
+  when: inventory_hostname == 'onenodo1'
+

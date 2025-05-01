@@ -1,0 +1,7 @@
+galera_cluster_name: "galera_cluster"
+galera_nodes:
+  - onenodo1
+  - onenodo2
+  - onenodo3
+galera_bind_address: "{{ ansible_host }}"
+

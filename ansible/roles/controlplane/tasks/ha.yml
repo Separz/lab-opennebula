@@ -1,0 +1,94 @@
+- name: Obtener ID de la zona actual
+  command: onezone list --csv
+  register: zone_list
+  changed_when: false
+
+- name: Extraer ZONE_ID desde salida CSV
+  set_fact:
+    one_zone_id: "{{ zone_list.stdout_lines[1].split(',')[1] | trim }}"
+  run_once: true
+  delegate_to: onenodo1
+
+- name: Determinar SERVER_ID basado en el orden del inventario
+  set_fact:
+    one_server_id: "{{ groups['servers'].index(inventory_hostname) }}"
+
+- name: Agregar este nodo a la zona federada
+  command: >
+    onezone server-add {{ one_zone_id }}
+    --name {{ inventory_hostname }}
+    --rpc http://{{ ansible_host }}:2633/RPC2
+  register: server_add_result
+  failed_when: "'already exists' not in server_add_result.stderr and server_add_result.rc != 0"
+  changed_when: "'already exists' not in server_add_result.stderr"
+
+- name: Reemplazar SERVER_ID en oned.conf
+  become: true
+  ansible.builtin.shell: |
+    sed -i 's/^ *SERVER_ID *= *-1/SERVER_ID = {{ one_server_id }}/' /etc/one/oned.conf
+  
+- name: Insertar RAFT_LEADER_HOOK en oned.conf
+  blockinfile:
+    path: /etc/one/oned.conf
+    marker: "# {mark} RAFT Leader hook"
+    block: |
+      RAFT_LEADER_HOOK = [
+        COMMAND = "raft/vip.sh",
+        ARGUMENTS = "leader {{ one_vip_iface }} {{ one_vip_cidr }}"
+      ]
+
+- name: Insertar RAFT_FOLLOWER_HOOK en oned.conf
+  blockinfile:
+    path: /etc/one/oned.conf
+    marker: "# {mark} RAFT Follower hook"
+    block: |
+      RAFT_FOLLOWER_HOOK = [
+        COMMAND = "raft/vip.sh",
+        ARGUMENTS = "follower {{ one_vip_iface }} {{ one_vip_cidr }}"
+      ]
+
+- name: Reemplazar public_fireedge_endpoint con IP VIP
+  lineinfile:
+    path: /etc/one/sunstone-server.conf
+    regexp: '^:public_fireedge_endpoint:'
+    line: ":public_fireedge_endpoint: http://{{ one_vip }}:2616"
+    backup: yes
+
+- name: Reiniciar servicios de OpenNebula
+  systemd:
+    name: "{{ item }}"
+    state: restarted
+  loop:
+    - opennebula
+    - opennebula-sunstone
+    - opennebula-fireedge
+    - opennebula-gate
+    - opennebula-flow
+
+- name: Esperar a que el clúster RAFT tenga un líder
+  delegate_to: onenodo1
+  run_once: true
+
+  shell: |
+    # Comprueba en la salida de onezone show que haya un follower o leader
+    onezone show {{ one_zone_id }} | grep -E '^[[:space:]]+[0-9]+ +.* leader'
+  register: raft_leader
+  retries: 10
+  delay: 3
+  until: raft_leader.stdout != ""
+
+- name: Registrar nodos en la zona federada (excluyendo onenodo1)
+  command: >
+    onezone server-add {{ one_zone_id }}
+    --name {{ item.0 }}
+    --rpc http://{{ item.1 }}:2633/RPC2
+  loop: >-
+    {{
+      groups['servers'][1:] |
+      zip(groups['servers'][1:] | map('extract', hostvars, 'ansible_host')) |
+      list
+    }}
+  loop_control:
+    label: "{{ item.0 }}"
+  run_once: true
+  delegate_to: "{{ groups['servers'][0] }}"

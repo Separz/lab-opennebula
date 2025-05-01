@@ -1,0 +1,16 @@
+- name: Desplegar Cluster OpenNebula HA
+  hosts: servers
+  become: true
+  vars:
+    galera_root_password: "M1C14v3C0mp13j4"
+  roles:
+    - add_openvswitch
+    - configure_hosts
+    - ssh_keys
+    - galera
+    - ceph
+    - controlplane
+    - computeplane
+    - create_storage
+    - vm_ha_hooks
+

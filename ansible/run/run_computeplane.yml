@@ -1,0 +1,6 @@
+- name: Ejecutar rol computeplane
+  hosts: servers
+  become: true
+  roles:
+    - computeplane
+

@@ -1,0 +1,6 @@
+- name: Ejecutar rol configure_hosts
+  hosts: servers
+  become: true
+  roles:
+    - configure_hosts
+

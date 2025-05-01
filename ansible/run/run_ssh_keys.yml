@@ -1,0 +1,6 @@
+- name: Ejecutar rol ssh_keys
+  hosts: servers
+  become: true
+  roles:
+    - ssh_keys
+

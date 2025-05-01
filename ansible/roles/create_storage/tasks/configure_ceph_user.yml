@@ -1,0 +1,27 @@
+- name: Crear usuario Ceph 'client.libvirt' con permisos para el pool 'one'
+  become: true
+  command: >
+    ceph auth get-or-create client.libvirt
+    mon 'profile rbd'
+    osd 'profile rbd pool=one'
+  when: inventory_hostname == 'onenodo1'
+
+- name: Obtener clave en texto plano para client.libvirt
+  become: true
+  shell: ceph auth get-key client.libvirt
+  register: ceph_client_key
+  when: inventory_hostname == 'onenodo1'
+
+- name: Guardar clave como client.libvirt.key
+  become: true
+  copy:
+    content: "{{ ceph_client_key.stdout }}"
+    dest: /root/client.libvirt.key
+    mode: '0600'
+  when: inventory_hostname == 'onenodo1'
+
+- name: Obtener keyring completo para client.libvirt
+  become: true
+  command: ceph auth get client.libvirt -o /etc/ceph/ceph.client.libvirt.keyring
+  when: inventory_hostname == 'onenodo1'
+

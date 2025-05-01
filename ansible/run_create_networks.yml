@@ -1,0 +1,6 @@
+- name: Crear Virtual Networks
+  hosts: onenodo1
+  become: true
+  roles:
+    - create_networks
+

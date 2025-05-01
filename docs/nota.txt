@@ -1,0 +1,4 @@
+Para configurar el usuario en una plantilla VM de Sunstone:
+PASSWORD_BASE64 > echo "password" | grep base64
+USERNAME > whoami
+SET_HOSTNAME = $NAME

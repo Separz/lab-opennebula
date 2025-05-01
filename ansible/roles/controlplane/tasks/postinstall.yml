@@ -1,0 +1,22 @@
+- name: Habilitar servicios de OpenNebula
+  systemd:
+    name: "{{ item }}"
+    enabled: true
+  loop:
+    - opennebula
+    - opennebula-sunstone
+    - opennebula-fireedge
+    - opennebula-gate
+    - opennebula-flow
+
+- name: Iniciar servicios de OpenNebula
+  systemd:
+    name: "{{ item }}"
+    state: started
+  loop:
+    - opennebula
+    - opennebula-sunstone
+    - opennebula-fireedge
+    - opennebula-gate
+    - opennebula-flow
+

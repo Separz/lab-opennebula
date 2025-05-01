@@ -1,0 +1,6 @@
+- name: Ejecutar rol vm_ha_hooks
+  hosts: servers
+  become: true
+  roles:
+    - vm_ha_hooks
+

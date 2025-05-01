@@ -1,0 +1,12 @@
+- name: Iniciar el clúster Galera desde cero
+  shell: galera_new_cluster
+  args:
+    creates: /var/lib/mysql/grastate.dat
+
+- name: Esperar que MariaDB esté disponible
+  wait_for:
+    host: "{{ ansible_host }}"
+    port: 3306
+    state: started
+    timeout: 30
+

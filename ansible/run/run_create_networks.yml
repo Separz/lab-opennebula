@@ -1,0 +1,6 @@
+- name: Crear Virtual Networks
+  hosts: servers
+  become: true
+  roles:
+    - create_networks
+

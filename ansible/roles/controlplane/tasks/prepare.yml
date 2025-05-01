@@ -1,0 +1,26 @@
+- name: Instalar herramientas base
+  apt:
+    name:
+      - gnupg
+      - wget
+      - apt-transport-https
+    state: present
+    update_cache: true
+
+- name: Descargar clave GPG del repositorio de OpenNebula
+  shell: |
+    curl -fsSL https://downloads.opennebula.io/repo/repo2.key | gpg --dearmor -o /etc/apt/trusted.gpg.d/opennebula.gpg
+  args:
+    creates: /etc/apt/trusted.gpg.d/opennebula.gpg
+
+- name: Cargar versión del sistema desde /etc/os-release
+  shell: . /etc/os-release && echo $VERSION_ID
+  register: ubuntu_version
+  changed_when: false
+
+- name: Agregar repositorio de OpenNebula
+  apt_repository:
+    repo: "deb https://downloads.opennebula.org/repo/{{ one_version }}/Ubuntu/{{ ubuntu_version.stdout }} stable opennebula"
+    filename: opennebula
+    state: present
+    update_cache: true
