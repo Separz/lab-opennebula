@@ -1,150 +1,71 @@
+# terraform/nodos — Provisión de los 3 nodos OpenNebula (KVM/libvirt)
 
-[Create a KVM VM using Terraform](https://blog.stephane-robert.info/docs/infra-as-code/provisionnement/terraform/premiere-infra/)
+Crea las 3 VMs (`onenodo1`, `onenodo2`, `onenodo3`) que luego configura Ansible
+(`../../ansible/site.yml`) como cluster OpenNebula HA con Galera y Ceph.
 
-## KVM
+## Prerrequisitos en el hipervisor
 
-### Install
+* KVM/libvirt instalado y el módulo `kvm` cargado (`lsmod | grep -i kvm`).
+* `security_driver = "none"` en `/etc/libvirt/qemu.conf` (o ajustar permisos según tu distro).
+* Un storage pool de libvirt llamado **`pool`** (coincide con lo que usa `main.tf`):
 
-* Check if the kvm module is loaded  
-  kvm-md or kvm-intel also have to be loaded — depending on your chipset
-
-  ``` bash
-  lsmod | grep -i kvm
+  ```bash
+  sudo mkdir -p /ruta/a/tu/pool
+  sudo virsh pool-define-as --name pool --type dir --target /ruta/a/tu/pool
+  sudo virsh pool-start pool
+  sudo virsh pool-autostart pool
   ```
 
-* Install virt-manager — that's a package to create VMs with a GUI, but we're only using it to install all of its dependencies
+* Las redes libvirt `manage` (172.16.25.0/24, NAT) y `netstack` (172.24.4.0/24, aislada)
+  definidas desde `../manage.xml` y `../netstack.xml`:
 
-  ``` bash
-  sudo apt install virt-manager
+  ```bash
+  virsh net-define ../manage.xml   && virsh net-start manage   && virsh net-autostart manage
+  virsh net-define ../netstack.xml && virsh net-start netstack && virsh net-autostart netstack
   ```
 
-* Launch libvirt
+* La imagen cloud de Ubuntu Jammy descargada:
 
-  ``` bash
-  sudo systemctl start libvirtd
+  ```bash
+  wget -O /ruta/a/tus/images/jammy-server-cloudimg-amd64.img \
+    https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img
   ```
 
-### Setup
+* Un par de llaves SSH local en `~/.ssh/id_ed25519(.pub)` — su clave pública se inyecta
+  vía cloud-init en el usuario `foo` de cada nodo (debe coincidir con
+  `ansible_user` en `../../ansible/inventory.yml`).
 
-To allow terraform to do its thing:
+## Configuración
 
-* Edit libvirt configurations
+Copiar `terraform.tfvars.example` a `terraform.tfvars` y ajustar `path_to_image`
+a la ruta local donde descargaste la imagen:
 
-  ``` bash
-  sudo vi /etc/libvirt/qemu.conf
-  ```
-
-* Update `#security_driver = "selinux"` to `security_driver = "none"`
-
-* Restart libvirt
-
-  ``` bash
-  sudo systemctl restart libvirtd
-  ```
-
-## Download the image
-
-* For easier debugging: manually get the image and update the root password
-
-  ``` bash
-  mkdir local
-  cd local
-
-  wget http://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img
-  ```
-
-  ``` bash
-  sudo apt install -y libguestfs-tools genisoimage
-  sudo virt-customize -a jammy-server-cloudimg-amd64.img --root-password password:mysecretpassword
-
-  [   0.0] Examining the guest ...
-  [  12.4] Setting a random seed
-  virt-customize: warning: random seed could not be set for this type of
-  guest
-  [  12.4] Setting the machine ID in /etc/machine-id
-  [  12.4] Setting passwords
-  [  13.5] Finishing off
-  ```
-
-### Create a default storage pool
-
-``` bash
-# Create the directory
-$ sudo mkdir -p /kvm/pools/homelab
-
-# Define the "default" pool
-$ sudo virsh pool-define-as --name default --type dir --target /kvm/pools/homelab
-Pool default defined
-
-# Start the pool
-$ sudo virsh pool-start default
-Pool default started
-
-# Set the pool to start at the same time as libvirtd
-$ sudo virsh pool-autostart default
-Pool default marked as autostarted
+```bash
+cp terraform.tfvars.example terraform.tfvars
 ```
 
----
+## Uso
 
-## Launch
-
-* Install terraform plugins
-
-  ```
-  $ terraform init
-  ```
-
-* Create SSH Keys
-
-  ```
-  mkdir .ssh
-  ssh-keygen -t ed25519 -b 4096 -f .ssh/id_ed25519
-  ```
-
-* Check the plan
-
-  ```
-  $ terraform plan
-  ```
-
-* Launch it
-
-  ```
-  $ sudo terraform apply
-  ```
-
-## Check
-
-``` bash
-$ sudo virsh list --all
- Id   Name   State
-----------------------
- 1    test   running
-
-$ sudo virsh net-dhcp-leases default
- Expiry Time           MAC address   Protocol   IP address          Hostname   Client ID or DUID
------------------------------------------------------------------------------------------------------------------------------------------------
- 2024-03-16 11:28:18   ...           ipv4       192.168.122.21/24   ubuntu     ...
+```bash
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
-``` bash
-$ terraform output
-vm_ips = [
-  tolist([
-    "192.168.122.21",
-  ]),
-]
-```
-``` bash
-$ ssh -i .ssh/id_ed25519 ubuntu@192.168.122.21
-Welcome to Ubuntu 22.04.4 LTS (GNU/Linux 5.15.0-100-generic x86_64)
+El `null_resource.resize_volume` usa `virsh vol-resize` (no `qemu-img` directo) para
+que el redimensionado del disco pase por libvirtd y no choque con permisos de archivo.
 
-ubuntu@test:~$ 
+## Verificar
+
+```bash
+virsh list --all
+virsh domifaddr onenodo1
 ```
 
-## Clean up
+Las IPs son estáticas (definidas en `config/network_config{1,2,3}.cfg`): `172.16.25.11-13`.
 
-```
-$ sudo terraform destroy -auto-approve
+## Limpiar
+
+```bash
+./limpia.sh   # terraform destroy + limpieza de estado local
 ```

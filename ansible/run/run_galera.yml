@@ -1,8 +1,6 @@
 - name: Ejecutar rol galera completo
   hosts: servers
   become: true
-  vars:
-    galera_root_password: "M1C14v3C0mp13j4"
   roles:
     - galera
 

@@ -2,13 +2,13 @@ all:
   hosts:
     onenodo1:
       ansible_host: 172.16.25.11
-      ansible_user: amellado
+      ansible_user: foo
     onenodo2:
       ansible_host: 172.16.25.12
-      ansible_user: amellado
+      ansible_user: foo
     onenodo3:
       ansible_host: 172.16.25.13
-      ansible_user: amellado
+      ansible_user: foo
   children:
     servers:
       hosts:

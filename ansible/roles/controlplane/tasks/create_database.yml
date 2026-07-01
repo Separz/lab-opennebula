@@ -11,8 +11,8 @@
 - name: Crear usuario oneadmin y otorgar permisos
   community.mysql.mysql_user:
     name: oneadmin
-    host: "192.168.122.%"
-    password: "0p3nN38u14"
+    host: "172.16.25.%"
+    password: "{{ one_db_password }}"
     priv: 'opennebula.*:ALL'
     state: present
     login_user: root

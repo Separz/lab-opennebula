@@ -1,0 +1,29 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+tfplan
+crash.log
+crash.*.log
+
+# Ansible
+ansible/group_vars/servers.yml
+ansible/id_rsa.pub
+ansible/ceph.pub
+*.retry
+
+# Secrets
+keys/mikey
+terraform/vms/one_auth
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

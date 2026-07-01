@@ -1,4 +1,4 @@
-- name: Copiar archivos de hook a /var/lib/one
+- name: Copiar archivos de red a /var/lib/one
   become: true
   copy:
     src: "{{ item }}"
@@ -9,13 +9,35 @@
   with_items:
     - bridge.net
     - vxlan45.net
+    - vxlan25.net
+  when: inventory_hostname == groups['servers'][0]
 
 - name: Crear virtual network bridge
   become: true
-  become_user: oneadmin
-  command: onevnet  create /var/lib/one/bridge.net
+  command: runuser -u oneadmin -- onevnet create /var/lib/one/bridge.net
+  register: bridge_net_result
+  failed_when: >-
+    bridge_net_result.rc != 0 and
+    'already' not in (bridge_net_result.stderr | default('') | lower)
+  changed_when: bridge_net_result.rc == 0
+  when: inventory_hostname == groups['servers'][0]
 
-- name: Crear virtual network vxlan
+- name: Crear virtual network vxlan-45
   become: true
-  become_user: oneadmin
-  command: onevnet  create /var/lib/one/vxlan45.net
+  command: runuser -u oneadmin -- onevnet create /var/lib/one/vxlan45.net
+  register: vxlan45_result
+  failed_when: >-
+    vxlan45_result.rc != 0 and
+    'already' not in (vxlan45_result.stderr | default('') | lower)
+  changed_when: vxlan45_result.rc == 0
+  when: inventory_hostname == groups['servers'][0]
+
+- name: Crear virtual network vxlan-25
+  become: true
+  command: runuser -u oneadmin -- onevnet create /var/lib/one/vxlan25.net
+  register: vxlan25_result
+  failed_when: >-
+    vxlan25_result.rc != 0 and
+    'already' not in (vxlan25_result.stderr | default('') | lower)
+  changed_when: vxlan25_result.rc == 0
+  when: inventory_hostname == groups['servers'][0]

@@ -1,0 +1,3 @@
+# Copiar a terraform.tfvars (no versionado) y completar con la password real de oneadmin
+# (cat /var/lib/one/.one/one_auth en cualquier nodo del cluster, formato oneadmin:<password>).
+one_password = "CHANGE_ME"

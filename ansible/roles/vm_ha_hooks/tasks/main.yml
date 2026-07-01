@@ -11,11 +11,8 @@
 
 - name: Registrar hook de recuperación por migración
   become: true
-  become_user: oneadmin
-  command: onehook create /var/lib/one/host_error.hook
+  shell: runuser -u oneadmin -- onehook create /var/lib/one/host_error.hook && touch /var/lib/one/.hook_registered_migrate
   args:
     creates: /var/lib/one/.hook_registered_migrate
-  register: migrate_hook
-  changed_when: migrate_hook.rc == 0
   when: inventory_hostname == groups['servers'][0]
 

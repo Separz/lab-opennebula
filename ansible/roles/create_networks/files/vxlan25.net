@@ -1,7 +1,7 @@
 NAME            = "vxlan-25"
 VN_MAD          = "vxlan"
 BRIDGE          = "br-vxlan"
-VLAN_ID         = "45"
+VLAN_ID         = "25"
 PHYDEV          = "br0"          # underlay device
 
 # Unicast

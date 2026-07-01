@@ -1,14 +1,14 @@
 - name: Registrar nodos como hipervisores KVM en OpenNebula
   become: true
-  become_user: oneadmin
   command: >
-    onehost create {{ item }} -i kvm -v kvm 
+    runuser -u oneadmin -- onehost create {{ item }} -i kvm -v kvm
   loop: "{{ groups['servers'] }}"
   loop_control:
     label: "{{ item }}"
   delegate_to: "{{ groups['servers'][0] }}"
   run_once: true
   register: register_output
-  failed_when: register_output.rc != 0 and
-                "'already exists' not in register_output.stderr"
+  failed_when: >-
+    register_output.rc != 0 and
+    'already' not in (register_output.stderr | default('') | lower)
 

@@ -15,3 +15,8 @@
   args:
     executable: /bin/bash
   delegate_to: onenodo1
+  register: orch_host_add_result
+  failed_when: >-
+    orch_host_add_result.rc != 0 and
+    'already' not in (orch_host_add_result.stderr | default('') | lower)
+  changed_when: orch_host_add_result.rc == 0

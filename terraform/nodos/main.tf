@@ -9,7 +9,7 @@ resource "libvirt_volume" "os_image" {
 resource "null_resource" "resize_volume" {
   count = var.vm_count
   provisioner "local-exec" {
-    command = "sudo qemu-img resize ${libvirt_volume.os_image[count.index].id} ${var.diskSize}G"
+    command = "virsh -c qemu:///system vol-resize --pool pool ${var.hostname_base}${count.index+1}-os_image ${var.diskSize}G"
   }
   depends_on = [libvirt_volume.os_image]
 }
@@ -73,10 +73,11 @@ resource "libvirt_volume" "ceph_disk2" {
 #--- DEFINICIÓN DE LAS VMs ---
 
 resource "libvirt_domain" "domain-onenodo" {
-  count  = var.vm_count
-  name   = "${var.hostname_base}${count.index+1}"
-  memory = var.memoryMB
-  vcpu   = var.cpu
+  count      = var.vm_count
+  name       = "${var.hostname_base}${count.index+1}"
+  memory     = var.memoryMB
+  vcpu       = var.cpu
+  depends_on = [null_resource.resize_volume]
 
   disk {
     volume_id = libvirt_volume.os_image[count.index].id

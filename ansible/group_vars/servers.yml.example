@@ -1,0 +1,4 @@
+# Copiar este archivo a servers.yml (sin el .example) y ajustar los valores.
+# servers.yml NO se versiona (ver .gitignore) porque contiene credenciales reales.
+galera_root_password: "CHANGE_ME_ROOT_PASSWORD"
+one_db_password: "CHANGE_ME_ONE_DB_PASSWORD"

@@ -1,6 +1,11 @@
 - name: Crear pool 'one' en Ceph
   become: true
   command: ceph osd pool create one 128
+  register: ceph_pool_create_result
+  failed_when: >-
+    ceph_pool_create_result.rc != 0 and
+    'already exists' not in (ceph_pool_create_result.stderr | default('') | lower)
+  changed_when: ceph_pool_create_result.rc == 0
   when: inventory_hostname == 'onenodo1'
 
 - name: Habilitar RBD en el pool 'one'

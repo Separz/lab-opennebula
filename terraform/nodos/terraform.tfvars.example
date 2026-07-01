@@ -1,0 +1,2 @@
+# Copiar a terraform.tfvars (no versionado) y ajustar a la ruta local del operador.
+path_to_image = "/home/CHANGE_ME/vmstore/images"

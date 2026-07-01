@@ -13,14 +13,20 @@
   set_fact:
     one_server_id: "{{ groups['servers'].index(inventory_hostname) }}"
 
+- name: Obtener servidores ya registrados en la zona
+  shell: >-
+    onezone show {{ one_zone_id }} |
+    sed -n '/ZONE SERVERS/,/^$/p' | tail -n +3 | awk '{print $2}'
+  register: existing_zone_servers
+  changed_when: false
+  delegate_to: "{{ groups['servers'][0] }}"
+
 - name: Agregar este nodo a la zona federada
   command: >
     onezone server-add {{ one_zone_id }}
     --name {{ inventory_hostname }}
     --rpc http://{{ ansible_host }}:2633/RPC2
-  register: server_add_result
-  failed_when: "'already exists' not in server_add_result.stderr and server_add_result.rc != 0"
-  changed_when: "'already exists' not in server_add_result.stderr"
+  when: inventory_hostname not in existing_zone_servers.stdout_lines
 
 - name: Reemplazar SERVER_ID en oned.conf
   become: true
@@ -76,19 +82,3 @@
   retries: 10
   delay: 3
   until: raft_leader.stdout != ""
-
-- name: Registrar nodos en la zona federada (excluyendo onenodo1)
-  command: >
-    onezone server-add {{ one_zone_id }}
-    --name {{ item.0 }}
-    --rpc http://{{ item.1 }}:2633/RPC2
-  loop: >-
-    {{
-      groups['servers'][1:] |
-      zip(groups['servers'][1:] | map('extract', hostvars, 'ansible_host')) |
-      list
-    }}
-  loop_control:
-    label: "{{ item.0 }}"
-  run_once: true
-  delegate_to: "{{ groups['servers'][0] }}"

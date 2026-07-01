@@ -1,8 +1,14 @@
 - name: Agregar OSDs para {{ inventory_hostname }}
-  shell: |
-    ceph orch daemon add osd {{ inventory_hostname }}:/dev/vdb
-    ceph orch daemon add osd {{ inventory_hostname }}:/dev/vdc
+  shell: "ceph orch daemon add osd {{ inventory_hostname }}:{{ item }}"
+  loop: "{{ ceph_osd_devices }}"
   delegate_to: onenodo1
   args:
     executable: /bin/bash
+  register: add_osd_result
+  failed_when: >-
+    add_osd_result.rc != 0 and
+    'insufficient' not in (add_osd_result.stderr | default('') | lower) and
+    'already' not in (add_osd_result.stderr | default('') | lower) and
+    'locked' not in (add_osd_result.stderr | default('') | lower)
+  changed_when: add_osd_result.rc == 0
 

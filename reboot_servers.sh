@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Usuario SSH que puede apagar las VMs
-SSH_USER="amellado"
+SSH_USER="foo"
 
 # VIP y desfase entre arranques
 DELAY_START=30

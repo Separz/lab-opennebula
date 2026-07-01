@@ -1,5 +1,7 @@
 - name: Bootstrap Ceph
   command: "/usr/local/bin/cephadm bootstrap --mon-ip {{ ansible_host }}"
+  args:
+    creates: /etc/ceph/ceph.conf
   run_once: true
 
 - name: Instalar ceph-common

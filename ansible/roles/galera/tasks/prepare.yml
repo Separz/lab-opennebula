@@ -14,9 +14,15 @@
     group: root
     mode: '0644'
 
-- name: Detener MariaDB
+- name: Verificar si el nodo ya fue inicializado por Galera
+  stat:
+    path: /var/lib/mysql/grastate.dat
+  register: grastate_file
+
+- name: Detener MariaDB antes del bootstrap inicial (solo si nunca se ha inicializado)
   service:
     name: mariadb
     state: stopped
     enabled: false
+  when: not grastate_file.stat.exists
 

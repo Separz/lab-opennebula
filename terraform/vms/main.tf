@@ -1,17 +1,17 @@
 resource "opennebula_image" "alpine" {
-  name         = "Alpine Linux 3.17"
-  description  = "Apline 3.17 Terraform image"
+  name         = "Alpine Linux 3.21"
+  description  = "Alpine 3.21 Terraform image"
   datastore_id = 101
   persistent   = false
   lock         = "MANAGE"
-  path         = "https://marketplace.opennebula.io//appliance/9fcdda10-7ae7-013b-d6f0-7875a4a4f528/download/0"
+  path         = "https://marketplace.opennebula.io/appliance/9ea07f80-beb8-013d-a75b-7875a4a4f528/download/0"
   dev_prefix   = "vd"
   driver       = "qcow2"
   permissions  = "660"
 }
 
 resource "opennebula_template" "alpine" {
-  name        = "Apline Linux 3.17"
+  name        = "Alpine Linux 3.21"
   description = "Alpine Terraform VM template"
   cpu         = 0.3
   vcpu        = 1
@@ -21,9 +21,9 @@ resource "opennebula_template" "alpine" {
   context = {
     NETWORK      = "YES"
     SET_HOSTNAME     = "$NAME"
-    USERNAME     = "amellado"
+    USERNAME     = "foo"
     PASSWORD_BASE64 = "bGludXgK"
-    SSH_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHwA7zlUpSbbx/UjPdMxDG6T8c0PN3qniOVm5dL2ywjt noname"
+    SSH_PUBLIC_KEY = trimspace(file(var.ssh_public_key_path))
   }
 
   graphics {

@@ -22,14 +22,22 @@ Este documento describe un proyecto teórico-práctico de implementación de una
 
 ## Estructura del Proyecto
 
-El proyecto está organizado en roles de Ansible:
+El proyecto está organizado en roles de Ansible (`ansible/roles/`):
 
+- `add_openvswitch`: instala Open vSwitch y lo integra a la interfaz de red overlay
 - `configure_hosts`: configuración inicial de red y /etc/hosts
-- `galera`: instalación y configuración del clú;ster Galera
-- `cephadm`: despliegue de Ceph, bootstrap, join, y configuración
-- `opennebula`: instalación del plano de control OpenNebula
+- `ssh_keys`: generación y distribución de llaves SSH root entre nodos
+- `galera`: instalación y configuración del clúster Galera
+- `ceph`: despliegue de Ceph (cephadm), bootstrap, join, OSDs y dashboard
+- `controlplane`: instalación del plano de control OpenNebula y HA (RAFT + VIP)
+- `create_networks`: creación de las redes virtuales de OpenNebula (bridge/vxlan)
 - `computeplane`: registro de hipervisores y entorno KVM
 - `create_storage`: creación del storage backend en Ceph y secret en libvirt
+- `vm_ha_hooks`: hooks de recuperación automática de VMs ante fallo de host
+
+Ver también `docs/arquitectura.md` (diagrama de la arquitectura desplegada),
+`docs/demo_presentacion.md` (guion de demo con salidas reales) y
+`docs/comparativa_opennebula_openstack.md` (comparativa con OpenStack/DevStack).
 
 ## Flujo de Configuración Automatizada
 
